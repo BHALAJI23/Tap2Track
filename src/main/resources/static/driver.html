@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html>
+<body>
+
+<h2>Driver Dashboard</h2>
+
+<select id="busSelect"></select>
+<br><br>
+
+<button onclick="startTrip()">Start Trip</button>
+<button onclick="endTrip()">End Trip</button>
+
+<p id="status"></p>
+
+<script>
+
+    let selectedBusId = null;
+    let watchId = null;
+
+    // Load buses
+    fetch("/api/buses")
+        .then(res => res.json())
+        .then(data => {
+            let select = document.getElementById("busSelect");
+            data.forEach(bus => {
+                let option = document.createElement("option");
+                option.value = bus.id;
+                option.text = bus.busNumber;
+                select.appendChild(option);
+            });
+        });
+
+    // Start Trip
+    function startTrip(){
+        selectedBusId = document.getElementById("busSelect").value;
+
+        fetch("/api/start-trip/" + selectedBusId, { method: "POST" });
+
+        watchId = navigator.geolocation.watchPosition(position => {
+
+            document.getElementById("status").innerHTML =
+                "Tracking...";
+
+            fetch("/api/update-location",{
+                method:"POST",
+                headers:{"Content-Type":"application/json"},
+                body:JSON.stringify({
+                    busId:selectedBusId,
+                    latitude:position.coords.latitude,
+                    longitude:position.coords.longitude
+                })
+            });
+
+        });
+
+    }
+
+    // End Trip
+    function endTrip(){
+        navigator.geolocation.clearWatch(watchId);
+
+        fetch("/api/end-trip/" + selectedBusId, { method: "POST" });
+
+        document.getElementById("status").innerHTML = "Trip Ended";
+    }
+
+</script>
+
+</body>
+</html>

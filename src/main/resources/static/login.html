@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html>
+<body>
+
+<h2>Tap 2 Track</h2>
+
+<h3>Student</h3>
+<button onclick="enterStudent()">Enter as Student</button>
+
+<hr>
+
+<h3>Driver Login</h3>
+<input id="username" placeholder="Username">
+<input id="password" type="password" placeholder="Password">
+<button onclick="loginDriver()">Login</button>
+
+<script>
+
+    function enterStudent(){
+        window.location="student.html";
+    }
+
+    function loginDriver(){
+
+        fetch("/auth/login", {
+            method: "POST",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify({
+                username: username.value,
+                password: password.value
+            })
+        })
+            .then(res => res.json())
+            .then(user => {
+
+                if(!user || user.role !== "DRIVER"){
+                    alert("Invalid Driver Login");
+                    return;
+                }
+
+                window.location="driver.html";
+            });
+    }
+
+</script>
+
+</body>
+</html>
